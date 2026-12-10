@@ -1,0 +1,44 @@
+﻿<ContentPage
+    x:Class="Uni_Converter.MainPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:CurrencyConverter.Mobile.Core.ViewModels;assembly=CurrencyConverter.Mobile.Core"
+    x:DataType="vm:CurrencyConverterViewModel"
+    BackgroundColor="#F4F6FA">
+    <ScrollView>
+        <VerticalStackLayout Padding="24,32" Spacing="22" MaximumWidthRequest="620" HorizontalOptions="Center">
+            <Label Text="Конвертер валют" FontSize="30" FontAttributes="Bold" TextColor="#17233B" SemanticProperties.HeadingLevel="Level1" />
+
+            <Border Padding="16,12" BackgroundColor="White" Stroke="#E4E8F0" StrokeShape="RoundRectangle 16">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Дата курса" FontSize="13" TextColor="#6A7487" />
+                        <DatePicker Date="{Binding SelectedDate}" Format="d MMMM yyyy" TextColor="#17233B" />
+                    </VerticalStackLayout>
+                    <ActivityIndicator Grid.Column="1" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="#3767D5" VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+            <Label Text="{Binding ActualRateDateMessage}" FontSize="14" TextColor="#56647C" />
+            <Label Text="{Binding ErrorMessage}" IsVisible="{Binding ErrorMessage, Converter={StaticResource StringNotEmptyConverter}}" TextColor="#B42318" FontSize="14" />
+
+            <Border Padding="16" BackgroundColor="White" Stroke="#E4E8F0" StrokeShape="RoundRectangle 16">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="У меня есть" FontSize="14" TextColor="#6A7487" />
+                    <Picker Title="Выберите валюту" ItemsSource="{Binding Currencies}" ItemDisplayBinding="{Binding DisplayName}" SelectedItem="{Binding SelectedFromCurrency}" TextColor="#17233B" TitleColor="#7A8497" BackgroundColor="Transparent" />
+                    <Entry Text="{Binding FromAmount}" Keyboard="Numeric" Placeholder="0,00" FontSize="28" TextColor="#17233B" PlaceholderColor="#9AA3B2" BackgroundColor="Transparent" HorizontalTextAlignment="End" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Padding="16" BackgroundColor="White" Stroke="#E4E8F0" StrokeShape="RoundRectangle 16">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Получаю" FontSize="14" TextColor="#6A7487" />
+                    <Picker Title="Выберите валюту" ItemsSource="{Binding Currencies}" ItemDisplayBinding="{Binding DisplayName}" SelectedItem="{Binding SelectedToCurrency}" TextColor="#17233B" TitleColor="#7A8497" BackgroundColor="Transparent" />
+                    <Entry Text="{Binding ToAmount}" Keyboard="Numeric" Placeholder="0,00" FontSize="28" TextColor="#17233B" PlaceholderColor="#9AA3B2" BackgroundColor="Transparent" HorizontalTextAlignment="End" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="{Binding InputErrorMessage}" TextColor="#B42318" FontSize="14" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

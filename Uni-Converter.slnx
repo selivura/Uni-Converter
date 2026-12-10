@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/MobileCore/">
+    <Project Path="src/CurrencyConverter.Mobile.Core/CurrencyConverter.Mobile.Core.csproj" />
+  </Folder>
+  <Folder Name="/Server/">
+    <Project Path="src/CurrencyConverter.Server/CurrencyConverter.Server.csproj" />
+  </Folder>
+  <Folder Name="/Shared/">
+    <Project Path="src/CurrencyConverter.Shared/CurrencyConverter.Shared.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="tests/CurrencyConverter.Mobile.Tests/CurrencyConverter.Mobile.Tests.csproj" />
+    <Project Path="tests/CurrencyConverter.Server.Tests/CurrencyConverter.Server.Tests.csproj" />
+  </Folder>
+  <Project Path="Uni-Converter/Uni-Converter.csproj" />
+</Solution>
