@@ -37,10 +37,3 @@ jobs:
         run: dotnet test tests/CurrencyConverter.Mobile.Tests/CurrencyConverter.Mobile.Tests.csproj --configuration Release --no-restore --logger "trx;LogFileName=mobile-tests.trx"
       - name: Test server
         run: dotnet test tests/CurrencyConverter.Server.Tests/CurrencyConverter.Server.Tests.csproj --configuration Release --no-restore --logger "trx;LogFileName=server-tests.trx"
-      - name: Publish test results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-results
-          path: '**/TestResults/*.trx'
-          if-no-files-found: warn
