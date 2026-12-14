@@ -14,33 +14,11 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 11.0.x
-      - name: Cache NuGet packages
-        uses: actions/cache@v4
-        with:
-          path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj') }}
-          restore-keys: |
-            ${{ runner.os }}-nuget-
-      - name: Install Android workload
-        run: dotnet workload install maui-android
-      - name: Restore dependencies
-        run: |
-          dotnet restore src/CurrencyConverter.Server/CurrencyConverter.Server.csproj
-          dotnet restore Uni-Converter/Uni-Converter.csproj -p:TargetFrameworks=net11.0-android
-          dotnet restore tests/CurrencyConverter.Mobile.Tests/CurrencyConverter.Mobile.Tests.csproj
-          dotnet restore tests/CurrencyConverter.Server.Tests/CurrencyConverter.Server.Tests.csproj
       - name: Build server
-        run: dotnet build src/CurrencyConverter.Server/CurrencyConverter.Server.csproj --configuration Release --no-restore
+        run: dotnet build src/CurrencyConverter.Server/CurrencyConverter.Server.csproj --configuration Release
       - name: Build mobile application
-        run: dotnet build Uni-Converter/Uni-Converter.csproj --configuration Release --framework net11.0-android --no-restore
+        run: dotnet build Uni-Converter/Uni-Converter.csproj --configuration Release --framework net11.0-android
       - name: Test mobile core
-        run: dotnet test tests/CurrencyConverter.Mobile.Tests/CurrencyConverter.Mobile.Tests.csproj --configuration Release --no-restore --logger "trx;LogFileName=mobile-tests.trx"
+        run: dotnet test tests/CurrencyConverter.Mobile.Tests/CurrencyConverter.Mobile.Tests.csproj --configuration Release --logger "trx;LogFileName=mobile-tests.trx"
       - name: Test server
-        run: dotnet test tests/CurrencyConverter.Server.Tests/CurrencyConverter.Server.Tests.csproj --configuration Release --no-restore --logger "trx;LogFileName=server-tests.trx"
-      - name: Publish test results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-results
-          path: '**/TestResults/*.trx'
-          if-no-files-found: warn
+        run: dotnet test tests/CurrencyConverter.Server.Tests/CurrencyConverter.Server.Tests.csproj --configuration Release --logger "trx;LogFileName=server-tests.trx"
