@@ -5,6 +5,9 @@
 	<Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+  </ItemGroup>
+  <ItemGroup>
 	<ProjectReference Include="..\CurrencyConverter.Shared\CurrencyConverter.Shared.csproj" />
   </ItemGroup>
 </Project>
