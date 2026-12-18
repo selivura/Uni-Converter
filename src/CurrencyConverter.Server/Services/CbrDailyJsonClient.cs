@@ -1,6 +1,5 @@
-using System.Globalization;
+
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using CurrencyConverter.Shared.DTO;
 
 namespace CurrencyConverter.Server.Services;
@@ -18,6 +17,7 @@ public sealed class CbrDailyJsonClient(
         try
         {
             using var response = await httpClient.GetAsync(relativeUri, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+
             if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
             {
                 logger.LogInformation("CBR has no archive for {RequestedDate}", date);
@@ -25,11 +25,10 @@ public sealed class CbrDailyJsonClient(
             }
 
             response.EnsureSuccessStatusCode();
-            await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
-            using var reader = new StreamReader(stream);
-            using var jsonReader = new JsonTextReader(reader);
 
-            var root = await JObject.LoadAsync(jsonReader, cancellationToken);
+            var json = await response.Content.ReadAsStringAsync(cancellationToken);
+            var root = JsonConvert.DeserializeObject<CbrResponse>(json)
+                ?? throw new JsonException("Required CBR fields are missing.");
 
             return ParseResponse(root);
         }
@@ -58,62 +57,64 @@ public sealed class CbrDailyJsonClient(
         }
     }
 
-    private static ProviderRates? ParseResponse(JObject root)
+    private static ProviderRates? ParseResponse(CbrResponse root)
     {
-        var dateToken = root["Date"];
-        var valuteToken = root["Valute"];
-
-        if (dateToken?.Type != JTokenType.String ||
-            !DateTimeOffset.TryParse(dateToken.Value<string>(), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var timestamp) ||
-            valuteToken is not JObject valute)
+        if (root.Date == default || root.Valute is null)
         {
             throw new JsonException("Required CBR fields are missing.");
         }
 
-        var currencies = new List<CurrencyDto>();
-
-        foreach (var currency in valute.Properties())
-        {
-            var value = currency.Value.ToObject<CbrCurrency>();
-
-            if (value is null ||
-                string.IsNullOrWhiteSpace(value.CharCode) ||
-                string.IsNullOrWhiteSpace(value.Name) ||
-                value.Nominal <= 0 ||
-                value.Value <= 0)
-            {
-                continue;
-            }
-
-            currencies.Add(new CurrencyDto(
-                value.CharCode,
-                value.Name,
-                value.Nominal,
-                value.Value));
-        }
+        var currencies = root.Valute.Values
+            .Where(currency =>
+                currency is not null &&
+                !string.IsNullOrWhiteSpace(currency.CharCode) &&
+                !string.IsNullOrWhiteSpace(currency.Name) &&
+                currency.Nominal > 0 &&
+                currency.Value > 0)
+            .Select(currency => new CurrencyDto(
+                currency!.CharCode!,
+                currency.Name!,
+                currency.Nominal,
+                currency.Value))
+            .ToList();
 
         if (currencies.Count == 0)
         {
             return null;
         }
 
-        currencies.RemoveAll(currency => string.Equals(currency.CharCode, "RUB", StringComparison.OrdinalIgnoreCase));
+        currencies.RemoveAll(currency =>
+            string.Equals(currency.CharCode, "RUB", StringComparison.OrdinalIgnoreCase));
 
         currencies.Add(new CurrencyDto("RUB", "Russian Ruble", 1, 1m));
 
-        currencies.Sort((left, right) => StringComparer.OrdinalIgnoreCase.Compare(left.CharCode, right.CharCode));
+        currencies.Sort((left, right) =>
+            StringComparer.OrdinalIgnoreCase.Compare(left.CharCode, right.CharCode));
 
-        return new ProviderRates(DateOnly.FromDateTime(timestamp.DateTime), currencies);
+        return new ProviderRates(DateOnly.FromDateTime(root.Date.Date), currencies);
+    }
+
+    private sealed class CbrResponse
+    {
+        [JsonProperty("Date")]
+        public DateTime Date { get; set; }
+
+        [JsonProperty("Valute")]
+        public Dictionary<string, CbrCurrency>? Valute { get; set; }
     }
 
     private sealed class CbrCurrency
     {
+        [JsonProperty("CharCode")]
         public string? CharCode { get; set; }
 
+        [JsonProperty("Name")]
         public string? Name { get; set; }
 
+        [JsonProperty("Nominal")]
         public int Nominal { get; set; }
 
+        [JsonProperty("Value")]
         public decimal Value { get; set; }
     }
 }
